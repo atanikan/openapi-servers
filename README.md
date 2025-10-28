@@ -43,6 +43,7 @@ Now, simply point your OpenAPI-compatible clients or AI agents to your local or 
 
 Reference implementations provided in this repository demonstrate common use-cases clearly and simply:
 
+- [**ALCF Tool Server**](servers/alcf) - Centralized utility server for ALCF users with time management, unit conversions, resource estimation, and scientific constants. Perfect for HPC workflows and LLM-assisted computing.
 - [**Filesystem Access**](servers/filesystem) - Manage local file operations safely with configurable restrictions.
 - [**Git Server**](servers/git) - Expose Git repositories for searching, reading, and possibly writing via controlled API endpoints.
 - [**Memory & Knowledge Graph**](servers/memory) - Persistent memory management and semantic knowledge querying using popular and reliable storage techniques.

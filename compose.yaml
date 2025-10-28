@@ -1,4 +1,9 @@
 services:
+  alcf-server:
+    build:
+      context: ./servers/alcf
+    ports:
+      - 8080:8000
   filesystem-server:
     build:
       context: ./servers/filesystem

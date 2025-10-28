@@ -1,0 +1,32 @@
+# ALCF Tool Server Configuration
+# Modify image tag and replicas as needed
+
+http_proxy: http://proxy.alcf.anl.gov:3128/
+https_proxy: http://proxy.alcf.anl.gov:3128/
+
+alcf_tool_server:
+  # Docker image - update tag for new versions
+  image: goharbor.alcf.anl.gov/inference-service/alcf-tool-server:v1.0.0
+  
+  # Number of pod replicas
+  replicas: 1
+  
+  # Resource limits
+  resources:
+    limits:
+      cpu: "1000m"
+      memory: "512Mi"
+    requests:
+      cpu: "100m"
+      memory: "128Mi"
+  
+  # Ingress configuration (optional - set enabled: true for external access)
+  ingress:
+    enabled: false
+    className: "nginx"
+    annotations: {}
+    hosts:
+      - host: alcf-tools.alcf.anl.gov
+        paths:
+          - path: /
+            pathType: Prefix

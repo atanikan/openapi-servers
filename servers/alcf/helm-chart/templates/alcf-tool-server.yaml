@@ -1,0 +1,105 @@
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: alcf-tool-server
+  namespace: {{ .Release.Namespace }}
+  labels:
+    app: alcf-tool-server
+spec:
+  selector:
+    matchLabels:
+      app: alcf-tool-server
+  replicas: {{ .Values.alcf_tool_server.replicas }}
+  template:
+    metadata:
+      labels:
+        app: alcf-tool-server
+    spec:
+      containers:
+      - name: alcf-tool-server
+        image: {{ .Values.alcf_tool_server.image }}
+        imagePullPolicy: Always
+        ports:
+        - containerPort: 8000
+          name: http
+        env:
+          - name: PYTHONUNBUFFERED
+            value: "1"
+          - name: http_proxy
+            value: {{ .Values.http_proxy }}
+          - name: https_proxy
+            value: {{ .Values.https_proxy }}
+        livenessProbe:
+          httpGet:
+            path: /
+            port: 8000
+          initialDelaySeconds: 10
+          periodSeconds: 30
+          timeoutSeconds: 5
+        readinessProbe:
+          httpGet:
+            path: /
+            port: 8000
+          initialDelaySeconds: 5
+          periodSeconds: 10
+          timeoutSeconds: 5
+        resources:
+          limits:
+            cpu: {{ .Values.alcf_tool_server.resources.limits.cpu }}
+            memory: {{ .Values.alcf_tool_server.resources.limits.memory }}
+          requests:
+            cpu: {{ .Values.alcf_tool_server.resources.requests.cpu }}
+            memory: {{ .Values.alcf_tool_server.resources.requests.memory }}
+      imagePullSecrets:
+        - name: goharborcred
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: alcf-tool-server
+  namespace: {{ .Release.Namespace }}
+  labels:
+    app: alcf-tool-server
+spec:
+  selector:
+    app: alcf-tool-server
+  type: ClusterIP
+  ports:
+    - name: http
+      port: 80
+      targetPort: 8000
+{{- if .Values.alcf_tool_server.ingress.enabled }}
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: alcf-tool-server
+  namespace: {{ .Release.Namespace }}
+  labels:
+    app: alcf-tool-server
+  {{- with .Values.alcf_tool_server.ingress.annotations }}
+  annotations:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+spec:
+  {{- if .Values.alcf_tool_server.ingress.className }}
+  ingressClassName: {{ .Values.alcf_tool_server.ingress.className }}
+  {{- end }}
+  rules:
+    {{- range .Values.alcf_tool_server.ingress.hosts }}
+    - host: {{ .host | quote }}
+      http:
+        paths:
+          {{- range .paths }}
+          - path: {{ .path }}
+            pathType: {{ .pathType }}
+            backend:
+              service:
+                name: alcf-tool-server
+                port:
+                  number: 80
+          {{- end }}
+    {{- end }}
+{{- end }}
+
